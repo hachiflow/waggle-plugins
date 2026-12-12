@@ -154,7 +154,17 @@ function checkPlugin(row, seen) {
   const declared = declaredVariables(m.variables);
   const used = new Set();
   const names = Object.keys(servers);
-  const hasSkills = existsSync(join(root, dir, typeof m.skills === 'string' ? m.skills : 'skills'));
+  let hasSkills = false;
+  if (typeof m.skills === 'string') {
+    const skillsPath = m.skills.startsWith('/') ? null : within(dir, m.skills);
+    if (!skillsPath || (skillsPath !== dir && !skillsPath.startsWith(`${dir}/`))) {
+      fail(where, `the skills path ${JSON.stringify(m.skills)} climbs out of the plugin directory`);
+    } else {
+      hasSkills = existsSync(join(root, skillsPath));
+    }
+  } else {
+    hasSkills = existsSync(join(root, dir, 'skills'));
+  }
   if (names.length === 0 && !hasSkills) fail(where, 'it has no MCP server and no skills, so it would install nothing');
 
   for (const name of names) {
